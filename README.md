@@ -1,6 +1,6 @@
 # Sistema de Gestión de Tickets de Soporte
 
-Proyecto de portafolio del curso **Estructura de Datos y Algoritmos** (semanas 8 a 15).
+Proyecto de portafolio del curso **Estructura de Datos y Algoritmos** (semanas 8 a 16).
 
 ## Semana 11 — Índice BST de tickets, db_index y lista paginada
 
@@ -389,6 +389,77 @@ R: Cada fila guarda una pareja (área de origen, área de destino): el id del
 área que deriva y el id del área que recibe, en las columnas `from_area_id` y
 `to_area_id`. Al recorrer esas filas se arma la matriz: se busca el índice del
 origen (fila) y el del destino (columna) y se coloca el 1.
+
+## Semana 16 — Ruta de derivación más corta y sistema publicado
+
+- `tickets/estructuras/red.py` suma `ruta_mas_corta(red, desde, hasta)`: un
+  recorrido en anchura (BFS) con una cola `deque` y un diccionario `padres` que
+  guarda de qué área se llegó a cada una. Al encontrar el destino se reconstruye
+  el camino desde `hasta` hasta `desde` con las «migas de pan» y se devuelve en
+  orden. Si el destino no se alcanza, devuelve `[]`.
+- La vista `ruta_areas` (con `@login_required`) está en `/areas/ruta/`: recibe
+  `desde` y `hasta` por `GET`, arma la red con `red_de_areas` y muestra la ruta
+  con flechas y el número de derivaciones, o el aviso «No hay ruta».
+- La plantilla es `tickets/templates/tickets/ruta_areas.html` y usa el mismo
+  `base.html` de la semana 15.
+- `tickets/tests.py` suma `RutaAreasTest` con `test_ruta_con_escala` y
+  `test_sin_ruta_de_vuelta`: `python manage.py test tickets` termina en OK con
+  28 pruebas.
+
+### Sistema publicado
+
+Enlace: https://USUARIO.pythonanywhere.com (se actualiza al crear la cuenta y publicar)
+
+```mermaid
+graph LR
+    N[Navegador] --> S[PythonAnywhere]
+    S --> P[Proyecto soporte]
+    P --> B[(SQLite)]
+    P --> DJ[Django]
+    P --> RF[djangorestframework]
+    DJ --> A[asgiref]
+    DJ --> Q[sqlparse]
+```
+
+Con las áreas de la semana 15, Mesa de ayuda llega a Seguridad en 2
+derivaciones (Mesa de ayuda → Redes → Seguridad) y Hardware en 3
+(Hardware → Mesa de ayuda → Redes → Seguridad).
+
+### Evidencias de la Semana 16
+
+En `evidencias/`:
+
+- `24_shell_ruta.png` — `ruta_mas_corta` en `python manage.py shell`: la ruta con
+  escala, la ruta desde Hardware y el `[]` cuando no hay camino de vuelta.
+- `25_pruebas_ok.png` — `manage.py test tickets` con las 28 pruebas en OK.
+- `26_ruta_areas.png` — la página `/areas/ruta/` con la sesión iniciada
+  mostrando la ruta y el número de derivaciones.
+
+### Preguntas de la guía de la Semana 16
+
+**a) ¿Por qué usaron BFS y no DFS para encontrar la ruta con menos derivaciones?**
+
+R: Porque BFS explora por niveles: primero las áreas a un paso, después a dos,
+y así. La primera vez que llega al destino ya pasó por la menor cantidad de
+aristas posible, así que no hace falta seguir buscando. DFS se mete en una rama
+hasta el fondo y puede llegar al destino por un camino largo cuando ya existía
+uno más corto; para descartarlo habría que probar todos los caminos y quedarse
+con el más corto.
+
+**b) ¿Qué pasaría en PythonAnywhere si requirements.txt no tuviera Django?**
+
+R: Al crear el entorno virtual y correr `pip install -r requirements.txt` no se
+instalaría Django, y al recargar la web el archivo WSGI fallaría al hacer
+`from django.core.wsgi import get_wsgi_application` con un
+`ModuleNotFoundError: No module named 'django'`. La página mostraría un error
+500 («Something went wrong») y en el error log de la pestaña Web aparecería ese
+módulo faltante: la aplicación nunca llegaría a arrancar.
+
+### Commit de la Semana 16
+
+Enlace del commit: https://github.com/NicolasPumaLuicho/soporte-tickets-django/commit/2575a98b06b83019af3033daff30d0980f47ee0e
+
+Repositorio: https://github.com/NicolasPumaLuicho/soporte-tickets-django
 
 ## Recuperación — Semanas 4 a 6 del proyecto de portafolio
 
