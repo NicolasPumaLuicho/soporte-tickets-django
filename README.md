@@ -411,7 +411,7 @@ origen (fila) y el del destino (columna) y se coloca el 1.
 Enlace: https://USUARIO.pythonanywhere.com (se actualiza al crear la cuenta y publicar)
 
 ```mermaid
-graph LR
+graph TD
     N[Navegador] --> S[PythonAnywhere]
     S --> P[Proyecto soporte]
     P --> B[(SQLite)]
