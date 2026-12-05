@@ -8,7 +8,7 @@ from django.views.generic import ListView
 
 from .asignacion import asignar_siguiente_ticket
 from .estructuras.ranking import ranking_agentes
-from .estructuras.red import red_de_areas
+from .estructuras.red import red_de_areas, ruta_mas_corta
 from .historial import historial_de
 from .models import Area, Ticket
 
@@ -96,6 +96,20 @@ def red_areas(request):
         "tickets/red_areas.html",
         {"nombres": red.nombres, "filas": filas},
     )
+
+
+@login_required
+def ruta_areas(request):
+    areas = Area.objects.order_by("nombre")
+    desde = request.GET.get("desde", "")
+    hasta = request.GET.get("hasta", "")
+    ruta = None
+    nombres = [area.nombre for area in areas]
+    if desde and hasta and desde in nombres and hasta in nombres:
+        red = red_de_areas(areas)
+        ruta = ruta_mas_corta(red, desde, hasta)
+    return render(request, "tickets/ruta_areas.html",
+                  {"areas": areas, "desde": desde, "hasta": hasta, "ruta": ruta})
 
 
 @login_required

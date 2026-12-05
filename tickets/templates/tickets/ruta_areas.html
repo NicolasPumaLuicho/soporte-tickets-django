@@ -1,0 +1,22 @@
+{% extends "tickets/base.html" %}
+{% block contenido %}
+<div class="container mt-4">
+    <h2>Ruta de derivación más corta</h2>
+    <form method="get" class="d-flex gap-2 my-3">
+        <select name="desde" class="form-select">
+            {% for area in areas %}<option {% if area.nombre == desde %}selected{% endif %}>{{ area.nombre }}</option>{% endfor %}
+        </select>
+        <select name="hasta" class="form-select">
+            {% for area in areas %}<option {% if area.nombre == hasta %}selected{% endif %}>{{ area.nombre }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary">Buscar</button>
+    </form>
+    {% if ruta %}
+        <div class="alert alert-success">
+            {{ ruta|join:" → " }} ({{ ruta|length|add:"-1" }} derivaciones)
+        </div>
+    {% elif ruta is not None %}
+        <div class="alert alert-warning">No hay ruta de {{ desde }} a {{ hasta }}.</div>
+    {% endif %}
+</div>
+{% endblock %}

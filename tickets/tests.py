@@ -10,7 +10,7 @@ from .estructuras.cola_prioridad import MinHeap, primeros
 from .estructuras.cola_tickets import ColaTickets
 from .estructuras.ranking import heap_sort
 from .estructuras.pila_historial import PilaEstados
-from .estructuras.red import red_de_areas
+from .estructuras.red import red_de_areas, ruta_mas_corta
 from .estados import cambiar_estado, deshacer_ultimo_cambio
 from .models import Area, Articulo, Ticket
 
@@ -99,6 +99,25 @@ class RedAreasTest(TestCase):
         red = red_de_areas(Area.objects.order_by("nombre"))
         self.assertEqual(red.grado("Seguridad"), 0)
         self.assertEqual(red.grado_entrada("Seguridad"), 0)
+
+
+class RutaAreasTest(TestCase):
+    def test_ruta_con_escala(self):
+        mesa = Area.objects.create(nombre="Mesa de ayuda")
+        redes = Area.objects.create(nombre="Redes")
+        seguridad = Area.objects.create(nombre="Seguridad")
+        mesa.deriva_a.add(redes)
+        redes.deriva_a.add(seguridad)
+        red = red_de_areas(Area.objects.order_by("nombre"))
+        self.assertEqual(ruta_mas_corta(red, "Mesa de ayuda", "Seguridad"),
+                         ["Mesa de ayuda", "Redes", "Seguridad"])
+
+    def test_sin_ruta_de_vuelta(self):
+        mesa = Area.objects.create(nombre="Mesa de ayuda")
+        redes = Area.objects.create(nombre="Redes")
+        mesa.deriva_a.add(redes)
+        red = red_de_areas(Area.objects.order_by("nombre"))
+        self.assertEqual(ruta_mas_corta(red, "Redes", "Mesa de ayuda"), [])
 
 
 class PilaEstadosTest(SimpleTestCase):
